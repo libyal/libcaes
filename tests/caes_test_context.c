@@ -29,17 +29,26 @@
 #endif
 
 #if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H )
-/* No additional includes necessary */
+/* No additional includes necessary
+ */
 
 #elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H )
 #include <openssl/evp.h>
 #endif
 
 #if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
+#if !defined( __USE_GNU )
 #define __USE_GNU
-#include <dlfcn.h>
-#undef __USE_GNU
+#define CAES_TEST_DEFINITION_GNU
 #endif
+
+#include <dlfcn.h>
+
+#if defined( CAES_TEST_DEFINITION_GNU )
+#undef __USE_GNU
+#undef CAES_TEST_DEFINITION_GNU
+#endif
+#endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) */
 
 #include "caes_test_libcaes.h"
 #include "caes_test_libcerror.h"
@@ -54,7 +63,7 @@
 
 #if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
 
-#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_EBC_ENCRYPT ) )
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) )
 
 static int (*caes_test_real_AES_set_encrypt_key)(const unsigned char *, const int, AES_KEY *) = NULL;
 int caes_test_AES_set_encrypt_key_attempts_before_fail                                        = -1;
@@ -140,6 +149,138 @@ int AES_set_decrypt_key(
 }
 
 #elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && ( defined( HAVE_EVP_CRYPTO_AES_CBC ) || defined( HAVE_EVP_CRYPTO_AES_ECB ) )
+
+#if defined( HAVE_EVP_CIPHERINIT_EX2 )
+
+static int (*caes_test_real_EVP_CIPHER_CTX_reset)(EVP_CIPHER_CTX *) = NULL;
+int caes_test_EVP_CIPHER_CTX_reset_attempts_before_fail             = -1;
+
+/* Custom EVP_CIPHER_CTX_reset for testing error cases
+ * Returns 1 if successful or 0 otherwise
+ */
+int EVP_CIPHER_CTX_reset(
+     EVP_CIPHER_CTX *c )
+{
+	int result = 0;
+
+	if( caes_test_real_EVP_CIPHER_CTX_reset == NULL )
+	{
+		caes_test_real_EVP_CIPHER_CTX_reset = dlsym(
+		                                       RTLD_NEXT,
+		                                       "EVP_CIPHER_CTX_reset" );
+
+		if( caes_test_real_EVP_CIPHER_CTX_reset == NULL )
+		{
+			return( 0 );
+		}
+	}
+	if( caes_test_EVP_CIPHER_CTX_reset_attempts_before_fail == 0 )
+	{
+		caes_test_EVP_CIPHER_CTX_reset_attempts_before_fail = -1;
+
+		return( 0 );
+	}
+	else if( caes_test_EVP_CIPHER_CTX_reset_attempts_before_fail > 0 )
+	{
+		caes_test_EVP_CIPHER_CTX_reset_attempts_before_fail--;
+	}
+	result = caes_test_real_EVP_CIPHER_CTX_reset(
+	          c );
+
+	return( result );
+}
+
+static EVP_CIPHER *(*caes_test_real_EVP_CIPHER_fetch)(OSSL_LIB_CTX *, const char *, const char *) = NULL;
+int caes_test_EVP_CIPHER_fetch_attempts_before_fail                                                = -1;
+
+/* Custom EVP_CIPHER_fetch for testing error cases
+ * Returns a pointer to EVP_CIPHER if successful or NULL otherwise
+ */
+EVP_CIPHER *EVP_CIPHER_fetch(
+             OSSL_LIB_CTX *ctx,
+             const char *algorithm,
+             const char *properties )
+{
+	EVP_CIPHER *cipher = NULL;
+
+	if( caes_test_real_EVP_CIPHER_fetch == NULL )
+	{
+		caes_test_real_EVP_CIPHER_fetch = dlsym(
+		                                   RTLD_NEXT,
+		                                   "EVP_CIPHER_fetch" );
+
+		if( caes_test_real_EVP_CIPHER_fetch == NULL )
+		{
+			return( NULL );
+		}
+	}
+	if( caes_test_EVP_CIPHER_fetch_attempts_before_fail == 0 )
+	{
+		caes_test_EVP_CIPHER_fetch_attempts_before_fail = -1;
+
+		return( NULL );
+	}
+	else if( caes_test_EVP_CIPHER_fetch_attempts_before_fail > 0 )
+	{
+		caes_test_EVP_CIPHER_fetch_attempts_before_fail--;
+	}
+	cipher = caes_test_real_EVP_CIPHER_fetch(
+	          ctx,
+	          algorithm,
+	          properties );
+
+	return( cipher );
+}
+
+static int (*caes_test_real_EVP_CipherInit_ex2)(EVP_CIPHER_CTX *, const EVP_CIPHER *, const unsigned char *, const unsigned char *, int, const OSSL_PARAM[]) = NULL;
+int caes_test_EVP_CipherInit_ex2_attempts_before_fail                                                                                                         = -1;
+
+/* Custom EVP_CipherInit_ex2 for testing error cases
+ * Returns 1 if successful or 0 otherwise
+ */
+int EVP_CipherInit_ex2(
+     EVP_CIPHER_CTX *ctx,
+     const EVP_CIPHER *cipher,
+     const unsigned char *key,
+     const unsigned char *iv,
+     int enc,
+     const OSSL_PARAM params[] )
+{
+	int result = 0;
+
+	if( caes_test_real_EVP_CipherInit_ex2 == NULL )
+	{
+		caes_test_real_EVP_CipherInit_ex2 = dlsym(
+		                                     RTLD_NEXT,
+		                                     "EVP_CipherInit_ex2" );
+
+		if( caes_test_real_EVP_CipherInit_ex2 == NULL )
+		{
+			return( 0 );
+		}
+	}
+	if( caes_test_EVP_CipherInit_ex2_attempts_before_fail == 0 )
+	{
+		caes_test_EVP_CipherInit_ex2_attempts_before_fail = -1;
+
+		return( 0 );
+	}
+	else if( caes_test_EVP_CipherInit_ex2_attempts_before_fail > 0 )
+	{
+		caes_test_EVP_CipherInit_ex2_attempts_before_fail--;
+	}
+	result = caes_test_real_EVP_CipherInit_ex2(
+	          ctx,
+	          cipher,
+	          key,
+	          iv,
+	          enc,
+	          params );
+
+	return( result );
+}
+
+#else
 
 static int (*caes_test_real_EVP_CIPHER_CTX_set_padding)(EVP_CIPHER_CTX *, int) = NULL;
 int caes_test_EVP_CIPHER_CTX_set_padding_attempts_before_fail                  = -1;
@@ -229,6 +370,8 @@ int EVP_CipherInit_ex(
 	return( result );
 }
 
+#endif /* defined( HAVE_EVP_CIPHERINIT_EX2 ) */
+
 static int (*caes_test_real_EVP_CipherUpdate)(EVP_CIPHER_CTX *, unsigned char *, int *, const unsigned char *, int) = NULL;
 int caes_test_EVP_CipherUpdate_attempts_before_fail                                                                 = -1;
 
@@ -275,7 +418,49 @@ int EVP_CipherUpdate(
 	return( result );
 }
 
-#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_EBC_ENCRYPT ) ) */
+static int (*caes_test_real_EVP_CipherFinal_ex)(EVP_CIPHER_CTX *, unsigned char *, int *) = NULL;
+int caes_test_EVP_CipherFinal_ex_attempts_before_fail                                    = -1;
+
+/* Custom EVP_CipherFinal_ex for testing error cases
+ * Returns 1 if successful or 0 otherwise
+ */
+int EVP_CipherFinal_ex(
+     EVP_CIPHER_CTX *ctx,
+     unsigned char *outm,
+     int *outl )
+{
+	int result = 0;
+
+	if( caes_test_real_EVP_CipherFinal_ex == NULL )
+	{
+		caes_test_real_EVP_CipherFinal_ex = dlsym(
+		                                     RTLD_NEXT,
+		                                     "EVP_CipherFinal_ex" );
+
+		if( caes_test_real_EVP_CipherFinal_ex == NULL )
+		{
+			return( 0 );
+		}
+	}
+	if( caes_test_EVP_CipherFinal_ex_attempts_before_fail == 0 )
+	{
+		caes_test_EVP_CipherFinal_ex_attempts_before_fail = -1;
+
+		return( 0 );
+	}
+	else if( caes_test_EVP_CipherFinal_ex_attempts_before_fail > 0 )
+	{
+		caes_test_EVP_CipherFinal_ex_attempts_before_fail--;
+	}
+	result = caes_test_real_EVP_CipherFinal_ex(
+	          ctx,
+	          outm,
+	          outl );
+
+	return( result );
+}
+
+#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) ) */
 
 #endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) */
 
@@ -465,7 +650,8 @@ caes_test_context_test_vector_t caes_context_aes_cbc_test_vectors[ 24 ] = {
 	  { 0xf6, 0x9f, 0x24, 0x45, 0xdf, 0x4f, 0x9b, 0x17, 0xad, 0x2b, 0x41, 0x7b, 0xe6, 0x6c, 0x37, 0x10 }, 16 },
 };
 
-/* TODO: Values from NIST KAT-AES CFBVarKey128.rsp, CFBVarKey192.rsp and CFBVarKey256.rsp */
+/* TODO: Values from NIST KAT-AES CFBVarKey128.rsp, CFBVarKey192.rsp and CFBVarKey256.rsp
+ */
 
 caes_test_context_test_vector_t caes_context_aes_cfb_test_vectors[ 8 ] = {
 	{ "NIST SP800-38A test vector AES-CFB 128-bit encrypt", LIBCAES_CRYPT_MODE_ENCRYPT,
@@ -5158,13 +5344,14 @@ int caes_test_context_initialize(
 
 #if defined( HAVE_CAES_TEST_MEMORY )
 
-#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_EBC_ENCRYPT ) )
-	/* No additional test definitions needed */
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) )
+	/* No additional test definitions needed
+	 */
 
 #elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && !defined( HAVE_EVP_CIPHER_CTX_INIT ) && ( defined( HAVE_EVP_CRYPTO_AES_CBC ) || defined( HAVE_EVP_CRYPTO_AES_ECB ) )
 	number_of_malloc_fail_tests = 2;
 
-#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_EBC_ENCRYPT ) ) */
+#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) ) */
 
 	/* 1 fail in memory_allocate_structure
 	 * 2 fail in EVP_CIPHER_CTX_new
@@ -5439,7 +5626,7 @@ int caes_test_context_set_key(
 	libcerror_error_free(
 	 &error );
 
-#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_EBC_ENCRYPT ) )
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) )
 
 #if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
 
@@ -5538,7 +5725,42 @@ int caes_test_context_set_key(
 	}
 #endif /* defined( HAVE_CAES_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
 
-#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_EBC_ENCRYPT ) ) */
+#else
+
+#if defined( HAVE_CAES_TEST_MEMORY )
+
+	/* Test libcaes_context_set_key with malloc failing in libcaes_internal_context_set_decryption_key
+	 */
+	caes_test_malloc_attempts_before_fail = 0;
+
+	result = libcaes_context_set_key(
+	          context,
+	          LIBCAES_CRYPT_MODE_DECRYPT,
+	          key,
+	          128,
+	          &error );
+
+	if( caes_test_malloc_attempts_before_fail != -1 )
+	{
+		caes_test_malloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		CAES_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CAES_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_CAES_TEST_MEMORY ) */
+
+#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) ) */
 
 	/* Clean up
 	 */
@@ -5748,6 +5970,66 @@ int caes_test_internal_context_set_decryption_key(
 
 	libcerror_error_free(
 	 &error );
+
+#if defined( HAVE_CAES_TEST_MEMORY )
+
+	/* Test libcaes_internal_context_set_decryption_key with malloc failing
+	 */
+	caes_test_malloc_attempts_before_fail = 0;
+
+	result = libcaes_internal_context_set_decryption_key(
+	          (libcaes_internal_context_t *) context,
+	          key,
+	          128,
+	          &error );
+
+	if( caes_test_malloc_attempts_before_fail != -1 )
+	{
+		caes_test_malloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		CAES_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CAES_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Test libcaes_internal_context_set_decryption_key with memset failing
+	 */
+	caes_test_memset_attempts_before_fail = 0;
+
+	result = libcaes_internal_context_set_decryption_key(
+	          (libcaes_internal_context_t *) context,
+	          key,
+	          128,
+	          &error );
+
+	if( caes_test_memset_attempts_before_fail != -1 )
+	{
+		caes_test_memset_attempts_before_fail = -1;
+	}
+	else
+	{
+		CAES_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CAES_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_CAES_TEST_MEMORY ) */
 
 	/* Clean up
 	 */
@@ -5961,6 +6243,35 @@ int caes_test_crypt_cbc(
 	CAES_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+#if !( defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && defined( HAVE_AES_CBC_ENCRYPT ) )
+
+	/* Test error case with context missing key
+	 */
+	result = libcaes_crypt_cbc(
+	          context,
+	          caes_context_aes_cbc_test_vectors[ 0 ].mode,
+	          caes_context_aes_cbc_test_vectors[ 0 ].initialization_vector,
+	          caes_context_aes_cbc_test_vectors[ 0 ].initialization_vector_size,
+	          caes_context_aes_cbc_test_vectors[ 0 ].input_data,
+	          caes_context_aes_cbc_test_vectors[ 0 ].input_data_size,
+	          output_data,
+	          caes_context_aes_cbc_test_vectors[ 0 ].output_data_size,
+	          &error );
+
+	CAES_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CAES_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* !( defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && defined( HAVE_AES_CBC_ENCRYPT ) ) */
 
 	/* Test regular cases
 	 */
@@ -6276,7 +6587,7 @@ int caes_test_crypt_cbc(
 	libcerror_error_free(
 	 &error );
 
-#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_EBC_ENCRYPT ) )
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) )
 
 #if defined( HAVE_CAES_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
 
@@ -6354,11 +6665,13 @@ int caes_test_crypt_cbc(
 
 #elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && defined( HAVE_EVP_CRYPTO_AES_CBC )
 
-#if defined( HAVE_CAES_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
 
-	/* Test libcaes_crypt_cbc with memset of block_data failing
+#if defined( HAVE_EVP_CIPHERINIT_EX2 )
+
+	/* Test libcaes_crypt_cbc with EVP_CIPHER_CTX_reset failing
 	 */
-	caes_test_memset_attempts_before_fail = 0;
+	caes_test_EVP_CIPHER_CTX_reset_attempts_before_fail = 0;
 
 	result = libcaes_crypt_cbc(
 	          context,
@@ -6371,9 +6684,9 @@ int caes_test_crypt_cbc(
 	          caes_context_aes_cbc_test_vectors[ 1 ].output_data_size,
 	          &error );
 
-	if( caes_test_memset_attempts_before_fail != -1 )
+	if( caes_test_EVP_CIPHER_CTX_reset_attempts_before_fail != -1 )
 	{
-		caes_test_memset_attempts_before_fail = -1;
+		caes_test_EVP_CIPHER_CTX_reset_attempts_before_fail = -1;
 	}
 	else
 	{
@@ -6389,9 +6702,73 @@ int caes_test_crypt_cbc(
 		libcerror_error_free(
 		 &error );
 	}
-#endif /* defined( HAVE_CAES_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
+	/* Test libcaes_crypt_cbc with EVP_CIPHER_fetch failing
+	 */
+	caes_test_EVP_CIPHER_fetch_attempts_before_fail = 0;
 
-#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
+	result = libcaes_crypt_cbc(
+	          context,
+	          caes_context_aes_cbc_test_vectors[ 1 ].mode,
+	          caes_context_aes_cbc_test_vectors[ 1 ].initialization_vector,
+	          caes_context_aes_cbc_test_vectors[ 1 ].initialization_vector_size,
+	          caes_context_aes_cbc_test_vectors[ 1 ].input_data,
+	          caes_context_aes_cbc_test_vectors[ 1 ].input_data_size,
+	          output_data,
+	          caes_context_aes_cbc_test_vectors[ 1 ].output_data_size,
+	          &error );
+
+	if( caes_test_EVP_CIPHER_fetch_attempts_before_fail != -1 )
+	{
+		caes_test_EVP_CIPHER_fetch_attempts_before_fail = -1;
+	}
+	else
+	{
+		CAES_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CAES_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Test libcaes_crypt_cbc with EVP_CipherInit_ex2 failing
+	 */
+	caes_test_EVP_CipherInit_ex2_attempts_before_fail = 0;
+
+	result = libcaes_crypt_cbc(
+	          context,
+	          caes_context_aes_cbc_test_vectors[ 1 ].mode,
+	          caes_context_aes_cbc_test_vectors[ 1 ].initialization_vector,
+	          caes_context_aes_cbc_test_vectors[ 1 ].initialization_vector_size,
+	          caes_context_aes_cbc_test_vectors[ 1 ].input_data,
+	          caes_context_aes_cbc_test_vectors[ 1 ].input_data_size,
+	          output_data,
+	          caes_context_aes_cbc_test_vectors[ 1 ].output_data_size,
+	          &error );
+
+	if( caes_test_EVP_CipherInit_ex2_attempts_before_fail != -1 )
+	{
+		caes_test_EVP_CipherInit_ex2_attempts_before_fail = -1;
+	}
+	else
+	{
+		CAES_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CAES_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#else
 
 	/* Test libcaes_crypt_cbc with EVP_CipherInit_ex failing
 	 */
@@ -6428,7 +6805,38 @@ int caes_test_crypt_cbc(
 	}
 	/* Test libcaes_crypt_cbc with EVP_CIPHER_CTX_set_padding failing
 	 */
-/* TODO implement */
+	caes_test_EVP_CIPHER_CTX_set_padding_attempts_before_fail = 0;
+
+	result = libcaes_crypt_cbc(
+	          context,
+	          caes_context_aes_cbc_test_vectors[ 1 ].mode,
+	          caes_context_aes_cbc_test_vectors[ 1 ].initialization_vector,
+	          caes_context_aes_cbc_test_vectors[ 1 ].initialization_vector_size,
+	          caes_context_aes_cbc_test_vectors[ 1 ].input_data,
+	          caes_context_aes_cbc_test_vectors[ 1 ].input_data_size,
+	          output_data,
+	          caes_context_aes_cbc_test_vectors[ 1 ].output_data_size,
+	          &error );
+
+	if( caes_test_EVP_CIPHER_CTX_set_padding_attempts_before_fail != -1 )
+	{
+		caes_test_EVP_CIPHER_CTX_set_padding_attempts_before_fail = -1;
+	}
+	else
+	{
+		CAES_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CAES_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_EVP_CIPHERINIT_EX2 ) */
 
 	/* Test libcaes_crypt_cbc with EVP_CipherUpdate failing
 	 */
@@ -6448,6 +6856,39 @@ int caes_test_crypt_cbc(
 	if( caes_test_EVP_CipherUpdate_attempts_before_fail != -1 )
 	{
 		caes_test_EVP_CipherUpdate_attempts_before_fail = -1;
+	}
+	else
+	{
+		CAES_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CAES_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Test libcaes_crypt_cbc with EVP_CipherFinal_ex failing
+	 */
+	caes_test_EVP_CipherFinal_ex_attempts_before_fail = 0;
+
+	result = libcaes_crypt_cbc(
+	          context,
+	          caes_context_aes_cbc_test_vectors[ 1 ].mode,
+	          caes_context_aes_cbc_test_vectors[ 1 ].initialization_vector,
+	          caes_context_aes_cbc_test_vectors[ 1 ].initialization_vector_size,
+	          caes_context_aes_cbc_test_vectors[ 1 ].input_data,
+	          caes_context_aes_cbc_test_vectors[ 1 ].input_data_size,
+	          output_data,
+	          caes_context_aes_cbc_test_vectors[ 1 ].output_data_size,
+	          &error );
+
+	if( caes_test_EVP_CipherFinal_ex_attempts_before_fail != -1 )
+	{
+		caes_test_EVP_CipherFinal_ex_attempts_before_fail = -1;
 	}
 	else
 	{
@@ -6605,42 +7046,85 @@ int caes_test_crypt_cbc(
 
 #if defined( HAVE_CAES_TEST_MEMORY )
 
-	/* Test libcaes_crypt_cbc with memset of internal_initialization_vector failing
+	/* Test libcaes_crypt_cbc with memset failing in encrypt mode
 	 */
-	caes_test_memset_attempts_before_fail = 0;
-
-	result = libcaes_crypt_cbc(
-	          context,
-	          caes_context_aes_cbc_test_vectors[ 1 ].mode,
-	          caes_context_aes_cbc_test_vectors[ 1 ].initialization_vector,
-	          caes_context_aes_cbc_test_vectors[ 1 ].initialization_vector_size,
-	          caes_context_aes_cbc_test_vectors[ 1 ].input_data,
-	          caes_context_aes_cbc_test_vectors[ 1 ].input_data_size,
-	          output_data,
-	          caes_context_aes_cbc_test_vectors[ 1 ].output_data_size,
-	          &error );
-
-	if( caes_test_memset_attempts_before_fail != -1 )
+	for( test_number = 0;
+	     test_number < 3;
+	     test_number++ )
 	{
-		caes_test_memset_attempts_before_fail = -1;
+		caes_test_memset_attempts_before_fail = test_number;
+
+		result = libcaes_crypt_cbc(
+		          context,
+		          caes_context_aes_cbc_test_vectors[ 0 ].mode,
+		          caes_context_aes_cbc_test_vectors[ 0 ].initialization_vector,
+		          caes_context_aes_cbc_test_vectors[ 0 ].initialization_vector_size,
+		          caes_context_aes_cbc_test_vectors[ 0 ].input_data,
+		          caes_context_aes_cbc_test_vectors[ 0 ].input_data_size,
+		          output_data,
+		          caes_context_aes_cbc_test_vectors[ 0 ].output_data_size,
+		          &error );
+
+		if( caes_test_memset_attempts_before_fail != -1 )
+		{
+			caes_test_memset_attempts_before_fail = -1;
+		}
+		else
+		{
+			CAES_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			CAES_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
 	}
-	else
+	/* Test libcaes_crypt_cbc with memset failing in decrypt mode
+	 */
+	for( test_number = 0;
+	     test_number < 3;
+	     test_number++ )
 	{
-		CAES_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
+		caes_test_memset_attempts_before_fail = test_number;
 
-		CAES_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
+		result = libcaes_crypt_cbc(
+		          context,
+		          caes_context_aes_cbc_test_vectors[ 1 ].mode,
+		          caes_context_aes_cbc_test_vectors[ 1 ].initialization_vector,
+		          caes_context_aes_cbc_test_vectors[ 1 ].initialization_vector_size,
+		          caes_context_aes_cbc_test_vectors[ 1 ].input_data,
+		          caes_context_aes_cbc_test_vectors[ 1 ].input_data_size,
+		          output_data,
+		          caes_context_aes_cbc_test_vectors[ 1 ].output_data_size,
+		          &error );
 
-		libcerror_error_free(
-		 &error );
+		if( caes_test_memset_attempts_before_fail != -1 )
+		{
+			caes_test_memset_attempts_before_fail = -1;
+		}
+		else
+		{
+			CAES_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			CAES_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
 	}
 #endif /* defined( HAVE_CAES_TEST_MEMORY ) */
 
-#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_EBC_ENCRYPT ) ) */
+#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) ) */
 
 	/* Clean up
 	 */
@@ -6689,9 +7173,9 @@ int caes_test_crypt_ccm(
 	uint8_t nonce[ 8 ];
 	uint8_t output_data[ 208 ];
 
-	libcaes_context_t *context = NULL;
-	libcerror_error_t *error   = NULL;
-	int result                 = 0;
+	libcaes_context_t *context      = NULL;
+	libcerror_error_t *error        = NULL;
+	int result                      = 0;
 
 #if defined( HAVE_CAES_TEST_MEMORY )
 	int number_of_memset_fail_tests = 1;
@@ -6721,9 +7205,38 @@ int caes_test_crypt_ccm(
 	 "error",
 	 error );
 
-	result = libcaes_context_set_key(
+#if !( defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && defined( HAVE_AES_ECB_ENCRYPT ) )
+
+	/* Test error case with context missing key
+	 */
+	result = libcaes_crypt_ccm(
 	          context,
 	          LIBCAES_CRYPT_MODE_DECRYPT,
+	          nonce,
+	          8,
+	          input_data,
+	          16,
+	          output_data,
+	          16,
+	          &error );
+
+	CAES_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CAES_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* !( defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && defined( HAVE_AES_ECB_ENCRYPT ) ) */
+
+	result = libcaes_context_set_key(
+	          context,
+	          LIBCAES_CRYPT_MODE_ENCRYPT,
 	          key,
 	          128,
 	          &error );
@@ -6739,6 +7252,26 @@ int caes_test_crypt_ccm(
 
 	/* Test regular cases
 	 */
+	result = libcaes_crypt_ccm(
+	          context,
+	          LIBCAES_CRYPT_MODE_DECRYPT,
+	          nonce,
+	          8,
+	          input_data,
+	          20,
+	          output_data,
+	          20,
+	          &error );
+
+	CAES_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CAES_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	result = libcaes_crypt_ccm(
 	          context,
 	          LIBCAES_CRYPT_MODE_DECRYPT,
@@ -6947,17 +7480,21 @@ int caes_test_crypt_ccm(
 
 #if defined( HAVE_CAES_TEST_MEMORY )
 
+#if !defined( LIBCAES_HAVE_AES_SUPPORT )
+	number_of_memset_fail_tests = 5;
+#endif
+
 	/* 1 memset of internal_initialization_vector
-	 *
-	 * TODO determine how many memsets are introduced by libcaes_crypt_ecb
-	 * # - 1 memset of block_data
-	 * # memset of internal_initialization_vector
+	 * 2 memset of values_32bit in libcaes_crypt_ecb (fallback only)
+	 * 3 memset of cipher_values_32bit in libcaes_crypt_ecb (fallback only)
+	 * 4 memset of block_data (fallback only)
+	 * 5 memset of internal_initialization_vector (fallback only)
 	 */
 	for( test_number = 0;
 	     test_number < number_of_memset_fail_tests;
 	     test_number++ )
 	{
-		/* Test libcaes_context_initialize with memset failing
+		/* Test libcaes_crypt_ccm with memset failing
 		 */
 		caes_test_memset_attempts_before_fail = test_number;
 
@@ -6967,9 +7504,9 @@ int caes_test_crypt_ccm(
 		          nonce,
 		          8,
 		          input_data,
-		          208,
+		          16,
 		          output_data,
-		          208,
+		          16,
 		          &error );
 
 		if( caes_test_memset_attempts_before_fail != -1 )
@@ -6991,16 +7528,92 @@ int caes_test_crypt_ccm(
 			 &error );
 		}
 	}
+#if !defined( LIBCAES_HAVE_AES_SUPPORT )
+
+	/* Test libcaes_crypt_ccm with memset failing in partial block libcaes_crypt_ecb
+	 */
+	caes_test_memset_attempts_before_fail = 3;
+
+	result = libcaes_crypt_ccm(
+	          context,
+	          LIBCAES_CRYPT_MODE_DECRYPT,
+	          nonce,
+	          8,
+	          input_data,
+	          20,
+	          output_data,
+	          20,
+	          &error );
+
+	if( caes_test_memset_attempts_before_fail != -1 )
+	{
+		caes_test_memset_attempts_before_fail = -1;
+	}
+	else
+	{
+		CAES_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CAES_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && defined( HAVE_EVP_CRYPTO_AES_ECB ) && !( defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) ) )
+
+#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) && defined( HAVE_EVP_CIPHERINIT_EX2 )
+
+	/* Test libcaes_crypt_ccm with EVP_CipherInit_ex2 failing in partial block libcaes_crypt_ecb
+	 */
+	caes_test_EVP_CipherInit_ex2_attempts_before_fail = 1;
+
+	result = libcaes_crypt_ccm(
+	          context,
+	          LIBCAES_CRYPT_MODE_DECRYPT,
+	          nonce,
+	          8,
+	          input_data,
+	          20,
+	          output_data,
+	          20,
+	          &error );
+
+	if( caes_test_EVP_CipherInit_ex2_attempts_before_fail != -1 )
+	{
+		caes_test_EVP_CipherInit_ex2_attempts_before_fail = -1;
+	}
+	else
+	{
+		CAES_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CAES_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) && defined( HAVE_EVP_CIPHERINIT_EX2 ) */
+
+#endif /* !defined( LIBCAES_HAVE_AES_SUPPORT ) */
+
 #if defined( OPTIMIZATION_DISABLED )
 
 	/* 1 memcpy of nonce to internal_initialization_vector
-	 * 2 memcpy of input_data cwtoot output_data
+	 * 2 memcpy of input_data to output_data
 	 */
 	for( test_number = 0;
 	     test_number < number_of_memcpy_fail_tests;
 	     test_number++ )
 	{
-		/* Test libcaes_context_initialize with memcpy failing
+		/* Test libcaes_crypt_ccm with memcpy failing
 		 */
 		caes_test_memcpy_attempts_before_fail = test_number;
 
@@ -7073,20 +7686,166 @@ on_error:
 	return( 0 );
 }
 
+#if defined( __GNUC__ ) && !defined( LIBCAES_DLL_IMPORT )
+
+/* Tests the libcaes_crypt_ccm_ctr_only_increment_counter function
+ * Returns 1 if successful or 0 if not
+ */
+int caes_test_crypt_ccm_ctr_only_increment_counter(
+     void )
+{
+	uint8_t initialization_vector[ 16 ];
+
+	libcerror_error_t *error = NULL;
+	int result               = 0;
+
+	/* Test regular single-byte counter increment
+	 */
+	if( memory_set(
+	     initialization_vector,
+	     0,
+	     16 ) == NULL )
+	{
+		goto on_error;
+	}
+	result = libcaes_crypt_ccm_ctr_only_increment_counter(
+	          initialization_vector,
+	          13,
+	          &error );
+
+	CAES_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CAES_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	CAES_TEST_ASSERT_EQUAL_UINT8(
+	 "initialization_vector[ 14 ]",
+	 initialization_vector[ 14 ],
+	 0 );
+
+	CAES_TEST_ASSERT_EQUAL_UINT8(
+	 "initialization_vector[ 15 ]",
+	 initialization_vector[ 15 ],
+	 1 );
+
+	/* Test multi-byte counter carry propagation
+	 */
+	initialization_vector[ 14 ] = 0x00;
+	initialization_vector[ 15 ] = 0xff;
+
+	result = libcaes_crypt_ccm_ctr_only_increment_counter(
+	          initialization_vector,
+	          13,
+	          &error );
+
+	CAES_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CAES_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	CAES_TEST_ASSERT_EQUAL_UINT8(
+	 "initialization_vector[ 14 ]",
+	 initialization_vector[ 14 ],
+	 1 );
+
+	CAES_TEST_ASSERT_EQUAL_UINT8(
+	 "initialization_vector[ 15 ]",
+	 initialization_vector[ 15 ],
+	 0 );
+
+	/* Test error cases
+	 */
+	result = libcaes_crypt_ccm_ctr_only_increment_counter(
+	          NULL,
+	          13,
+	          &error );
+
+	CAES_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CAES_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libcaes_crypt_ccm_ctr_only_increment_counter(
+	          initialization_vector,
+	          15,
+	          &error );
+
+	CAES_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CAES_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test counter overflow
+	 */
+	initialization_vector[ 15 ] = 0xff;
+
+	result = libcaes_crypt_ccm_ctr_only_increment_counter(
+	          initialization_vector,
+	          14,
+	          &error );
+
+	CAES_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CAES_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBCAES_DLL_IMPORT ) */
+
 /* Tests the libcaes_crypt_ccm_ctr_only function
  * Returns 1 if successful or 0 if not
  */
 int caes_test_crypt_ccm_ctr_only(
      void )
 {
-	uint8_t input_data[ 208 ];
+	uint8_t decrypted_data[ 4112 ];
+	uint8_t input_data[ 4112 ];
 	uint8_t key[ 16 ];
-	uint8_t nonce[ 8 ];
-	uint8_t output_data[ 208 ];
+	uint8_t nonce[ 14 ];
+	uint8_t output_data[ 4112 ];
 
-	libcaes_context_t *context = NULL;
-	libcerror_error_t *error   = NULL;
-	int result                 = 0;
+	libcaes_context_t *context      = NULL;
+	libcerror_error_t *error        = NULL;
+	int result                      = 0;
 
 #if defined( HAVE_CAES_TEST_MEMORY )
 	int number_of_memset_fail_tests = 1;
@@ -7099,6 +7858,27 @@ int caes_test_crypt_ccm_ctr_only(
 
 	/* Initialize test
 	 */
+	if( memory_set(
+	     input_data,
+	     0x41,
+	     4112 ) == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_set(
+	     key,
+	     0x2b,
+	     16 ) == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_set(
+	     nonce,
+	     0x11,
+	     14 ) == NULL )
+	{
+		goto on_error;
+	}
 	result = libcaes_context_initialize(
 	          &context,
 	          &error );
@@ -7116,9 +7896,38 @@ int caes_test_crypt_ccm_ctr_only(
 	 "error",
 	 error );
 
-	result = libcaes_context_set_key(
+#if !( defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && defined( HAVE_AES_ECB_ENCRYPT ) )
+
+	/* Test error case with context missing key
+	 */
+	result = libcaes_crypt_ccm_ctr_only(
 	          context,
 	          LIBCAES_CRYPT_MODE_DECRYPT,
+	          nonce,
+	          8,
+	          input_data,
+	          16,
+	          output_data,
+	          16,
+	          &error );
+
+	CAES_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CAES_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* !( defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && defined( HAVE_AES_ECB_ENCRYPT ) ) */
+
+	result = libcaes_context_set_key(
+	          context,
+	          LIBCAES_CRYPT_MODE_ENCRYPT,
 	          key,
 	          128,
 	          &error );
@@ -7134,6 +7943,76 @@ int caes_test_crypt_ccm_ctr_only(
 
 	/* Test regular cases
 	 */
+	result = libcaes_crypt_ccm_ctr_only(
+	          context,
+	          LIBCAES_CRYPT_MODE_ENCRYPT,
+	          nonce,
+	          13,
+	          input_data,
+	          4112,
+	          output_data,
+	          4112,
+	          &error );
+
+	CAES_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CAES_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcaes_crypt_ccm_ctr_only(
+	          context,
+	          LIBCAES_CRYPT_MODE_DECRYPT,
+	          nonce,
+	          13,
+	          output_data,
+	          4112,
+	          decrypted_data,
+	          4112,
+	          &error );
+
+	CAES_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CAES_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          decrypted_data,
+	          input_data,
+	          4112 );
+
+	CAES_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libcaes_crypt_ccm_ctr_only(
+	          context,
+	          LIBCAES_CRYPT_MODE_DECRYPT,
+	          nonce,
+	          8,
+	          input_data,
+	          20,
+	          output_data,
+	          20,
+	          &error );
+
+	CAES_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CAES_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	result = libcaes_crypt_ccm_ctr_only(
 	          context,
 	          LIBCAES_CRYPT_MODE_DECRYPT,
@@ -7394,17 +8273,21 @@ int caes_test_crypt_ccm_ctr_only(
 
 #if defined( HAVE_CAES_TEST_MEMORY )
 
+#if !defined( LIBCAES_HAVE_AES_SUPPORT )
+	number_of_memset_fail_tests = 5;
+#endif
+
 	/* 1 memset of internal_initialization_vector
-	 *
-	 * TODO determine how many memsets are introduced by libcaes_crypt_ecb
-	 * # - 1 memset of block_data
-	 * # memset of internal_initialization_vector
+	 * 2 memset of values_32bit in libcaes_crypt_ecb (fallback only)
+	 * 3 memset of cipher_values_32bit in libcaes_crypt_ecb (fallback only)
+	 * 4 memset of block_data (fallback only)
+	 * 5 memset of internal_initialization_vector (fallback only)
 	 */
 	for( test_number = 0;
 	     test_number < number_of_memset_fail_tests;
 	     test_number++ )
 	{
-		/* Test libcaes_context_initialize with memset failing
+		/* Test libcaes_crypt_ccm_ctr_only with memset failing
 		 */
 		caes_test_memset_attempts_before_fail = test_number;
 
@@ -7414,9 +8297,9 @@ int caes_test_crypt_ccm_ctr_only(
 		          nonce,
 		          8,
 		          input_data,
-		          208,
+		          16,
 		          output_data,
-		          208,
+		          16,
 		          &error );
 
 		if( caes_test_memset_attempts_before_fail != -1 )
@@ -7438,16 +8321,92 @@ int caes_test_crypt_ccm_ctr_only(
 			 &error );
 		}
 	}
+#if !defined( LIBCAES_HAVE_AES_SUPPORT )
+
+	/* Test libcaes_crypt_ccm_ctr_only with memset failing in partial block libcaes_crypt_ecb
+	 */
+	caes_test_memset_attempts_before_fail = 3;
+
+	result = libcaes_crypt_ccm_ctr_only(
+	          context,
+	          LIBCAES_CRYPT_MODE_DECRYPT,
+	          nonce,
+	          8,
+	          input_data,
+	          20,
+	          output_data,
+	          20,
+	          &error );
+
+	if( caes_test_memset_attempts_before_fail != -1 )
+	{
+		caes_test_memset_attempts_before_fail = -1;
+	}
+	else
+	{
+		CAES_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CAES_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && defined( HAVE_EVP_CRYPTO_AES_ECB ) && !( defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) ) )
+
+#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) && defined( HAVE_EVP_CIPHERINIT_EX2 )
+
+	/* Test libcaes_crypt_ccm_ctr_only with EVP_CipherInit_ex2 failing in partial block libcaes_crypt_ecb
+	 */
+	caes_test_EVP_CipherInit_ex2_attempts_before_fail = 1;
+
+	result = libcaes_crypt_ccm_ctr_only(
+	          context,
+	          LIBCAES_CRYPT_MODE_DECRYPT,
+	          nonce,
+	          8,
+	          input_data,
+	          20,
+	          output_data,
+	          20,
+	          &error );
+
+	if( caes_test_EVP_CipherInit_ex2_attempts_before_fail != -1 )
+	{
+		caes_test_EVP_CipherInit_ex2_attempts_before_fail = -1;
+	}
+	else
+	{
+		CAES_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CAES_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) && defined( HAVE_EVP_CIPHERINIT_EX2 ) */
+
+#endif /* !defined( LIBCAES_HAVE_AES_SUPPORT ) */
+
 #if defined( OPTIMIZATION_DISABLED )
 
 	/* 1 memcpy of nonce to internal_initialization_vector
-	 * 2 memcpy of input_data cwtoot output_data
+	 * 2 memcpy of input_data to output_data
 	 */
 	for( test_number = 0;
 	     test_number < number_of_memcpy_fail_tests;
 	     test_number++ )
 	{
-		/* Test libcaes_context_initialize with memcpy failing
+		/* Test libcaes_crypt_ccm_ctr_only with memcpy failing
 		 */
 		caes_test_memcpy_attempts_before_fail = test_number;
 
@@ -7551,6 +8510,35 @@ int caes_test_crypt_cfb(
 	CAES_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+#if !( defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && defined( HAVE_AES_ECB_ENCRYPT ) )
+
+	/* Test error case with context missing key
+	 */
+	result = libcaes_crypt_cfb(
+	          context,
+	          caes_context_aes_cfb_test_vectors[ 0 ].mode,
+	          caes_context_aes_cfb_test_vectors[ 0 ].initialization_vector,
+	          caes_context_aes_cfb_test_vectors[ 0 ].initialization_vector_size,
+	          caes_context_aes_cfb_test_vectors[ 0 ].input_data,
+	          caes_context_aes_cfb_test_vectors[ 0 ].input_data_size,
+	          output_data,
+	          caes_context_aes_cfb_test_vectors[ 0 ].output_data_size,
+	          &error );
+
+	CAES_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CAES_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* !( defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && defined( HAVE_AES_ECB_ENCRYPT ) ) */
 
 	/* Test regular cases
 	 */
@@ -7721,6 +8709,223 @@ int caes_test_crypt_cfb(
 	libcerror_error_free(
 	 &error );
 
+	result = libcaes_crypt_cfb(
+	          context,
+	          caes_context_aes_cfb_test_vectors[ 1 ].mode,
+	          caes_context_aes_cfb_test_vectors[ 1 ].initialization_vector,
+	          caes_context_aes_cfb_test_vectors[ 1 ].initialization_vector_size,
+	          caes_context_aes_cfb_test_vectors[ 1 ].input_data,
+	          0,
+	          output_data,
+	          caes_context_aes_cfb_test_vectors[ 1 ].output_data_size,
+	          &error );
+
+	CAES_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CAES_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libcaes_crypt_cfb(
+	          context,
+	          caes_context_aes_cfb_test_vectors[ 1 ].mode,
+	          caes_context_aes_cfb_test_vectors[ 1 ].initialization_vector,
+	          caes_context_aes_cfb_test_vectors[ 1 ].initialization_vector_size,
+	          caes_context_aes_cfb_test_vectors[ 1 ].input_data,
+	          15,
+	          output_data,
+	          caes_context_aes_cfb_test_vectors[ 1 ].output_data_size,
+	          &error );
+
+	CAES_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CAES_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libcaes_crypt_cfb(
+	          context,
+	          caes_context_aes_cfb_test_vectors[ 1 ].mode,
+	          caes_context_aes_cfb_test_vectors[ 1 ].initialization_vector,
+	          caes_context_aes_cfb_test_vectors[ 1 ].initialization_vector_size,
+	          caes_context_aes_cfb_test_vectors[ 1 ].input_data,
+	          (size_t) SSIZE_MAX + 1,
+	          output_data,
+	          caes_context_aes_cfb_test_vectors[ 1 ].output_data_size,
+	          &error );
+
+	CAES_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CAES_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libcaes_crypt_cfb(
+	          context,
+	          caes_context_aes_cfb_test_vectors[ 1 ].mode,
+	          caes_context_aes_cfb_test_vectors[ 1 ].initialization_vector,
+	          caes_context_aes_cfb_test_vectors[ 1 ].initialization_vector_size,
+	          caes_context_aes_cfb_test_vectors[ 1 ].input_data,
+	          caes_context_aes_cfb_test_vectors[ 1 ].input_data_size,
+	          NULL,
+	          caes_context_aes_cfb_test_vectors[ 1 ].output_data_size,
+	          &error );
+
+	CAES_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CAES_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libcaes_crypt_cfb(
+	          context,
+	          caes_context_aes_cfb_test_vectors[ 1 ].mode,
+	          caes_context_aes_cfb_test_vectors[ 1 ].initialization_vector,
+	          caes_context_aes_cfb_test_vectors[ 1 ].initialization_vector_size,
+	          caes_context_aes_cfb_test_vectors[ 1 ].input_data,
+	          caes_context_aes_cfb_test_vectors[ 1 ].input_data_size,
+	          output_data,
+	          0,
+	          &error );
+
+	CAES_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CAES_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libcaes_crypt_cfb(
+	          context,
+	          caes_context_aes_cfb_test_vectors[ 1 ].mode,
+	          caes_context_aes_cfb_test_vectors[ 1 ].initialization_vector,
+	          caes_context_aes_cfb_test_vectors[ 1 ].initialization_vector_size,
+	          caes_context_aes_cfb_test_vectors[ 1 ].input_data,
+	          caes_context_aes_cfb_test_vectors[ 1 ].input_data_size,
+	          output_data,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	CAES_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CAES_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_CAES_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+
+	/* Test libcaes_crypt_cfb with memcpy of initialization_vector failing
+	 */
+	caes_test_memcpy_attempts_before_fail = 0;
+
+	result = libcaes_crypt_cfb(
+	          context,
+	          caes_context_aes_cfb_test_vectors[ 1 ].mode,
+	          caes_context_aes_cfb_test_vectors[ 1 ].initialization_vector,
+	          caes_context_aes_cfb_test_vectors[ 1 ].initialization_vector_size,
+	          caes_context_aes_cfb_test_vectors[ 1 ].input_data,
+	          caes_context_aes_cfb_test_vectors[ 1 ].input_data_size,
+	          output_data,
+	          caes_context_aes_cfb_test_vectors[ 1 ].output_data_size,
+	          &error );
+
+	if( caes_test_memcpy_attempts_before_fail != -1 )
+	{
+		caes_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		CAES_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CAES_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_CAES_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
+
+#if defined( HAVE_CAES_TEST_MEMORY ) && !defined( LIBCAES_HAVE_AES_SUPPORT )
+
+	/* Test libcaes_crypt_cfb with memset failing
+	 */
+	for( test_number = 0;
+	     test_number < 3;
+	     test_number++ )
+	{
+		caes_test_memset_attempts_before_fail = test_number;
+
+		result = libcaes_crypt_cfb(
+		          context,
+		          caes_context_aes_cfb_test_vectors[ 1 ].mode,
+		          caes_context_aes_cfb_test_vectors[ 1 ].initialization_vector,
+		          caes_context_aes_cfb_test_vectors[ 1 ].initialization_vector_size,
+		          caes_context_aes_cfb_test_vectors[ 1 ].input_data,
+		          caes_context_aes_cfb_test_vectors[ 1 ].input_data_size,
+		          output_data,
+		          caes_context_aes_cfb_test_vectors[ 1 ].output_data_size,
+		          &error );
+
+		if( caes_test_memset_attempts_before_fail != -1 )
+		{
+			caes_test_memset_attempts_before_fail = -1;
+		}
+		else
+		{
+			CAES_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			CAES_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_CAES_TEST_MEMORY ) && !defined( LIBCAES_HAVE_AES_SUPPORT ) */
+
 	/* Clean up
 	 */
 	result = libcaes_context_free(
@@ -7789,6 +8994,33 @@ int caes_test_crypt_ecb(
 	CAES_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+#if !( defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && defined( HAVE_AES_ECB_ENCRYPT ) )
+
+	/* Test error case with context missing key
+	 */
+	result = libcaes_crypt_ecb(
+	          context,
+	          caes_context_aes_ecb_test_vectors[ 0 ].mode,
+	          caes_context_aes_ecb_test_vectors[ 0 ].input_data,
+	          caes_context_aes_ecb_test_vectors[ 0 ].input_data_size,
+	          output_data,
+	          caes_context_aes_ecb_test_vectors[ 0 ].output_data_size,
+	          &error );
+
+	CAES_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CAES_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* !( defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && defined( HAVE_AES_ECB_ENCRYPT ) ) */
 
 	/* Test regular cases
 	 */
@@ -7923,7 +9155,7 @@ int caes_test_crypt_ecb(
 	libcerror_error_free(
 	 &error );
 
-#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_EBC_ENCRYPT ) )
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) )
 	maximum_size = (size_t) SSIZE_MAX;
 #elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && defined( HAVE_EVP_CRYPTO_AES_ECB )
 	maximum_size = (size_t) INT_MAX;
@@ -8040,16 +9272,19 @@ int caes_test_crypt_ecb(
 	libcerror_error_free(
 	 &error );
 
-#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_EBC_ENCRYPT ) )
-	/* No additional test definitions needed */
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) )
+	/* No additional test definitions needed
+	 */
 
 #elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && defined( HAVE_EVP_CRYPTO_AES_ECB )
 
-#if defined( HAVE_CAES_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
 
-	/* Test libcaes_crypt_ecb with memset of block_data failing
+#if defined( HAVE_EVP_CIPHERINIT_EX2 )
+
+	/* Test libcaes_crypt_ecb with EVP_CIPHER_CTX_reset failing
 	 */
-	caes_test_memset_attempts_before_fail = 0;
+	caes_test_EVP_CIPHER_CTX_reset_attempts_before_fail = 0;
 
 	result = libcaes_crypt_ecb(
 	          context,
@@ -8060,9 +9295,9 @@ int caes_test_crypt_ecb(
 	          caes_context_aes_ecb_test_vectors[ 1 ].output_data_size,
 	          &error );
 
-	if( caes_test_memset_attempts_before_fail != -1 )
+	if( caes_test_EVP_CIPHER_CTX_reset_attempts_before_fail != -1 )
 	{
-		caes_test_memset_attempts_before_fail = -1;
+		caes_test_EVP_CIPHER_CTX_reset_attempts_before_fail = -1;
 	}
 	else
 	{
@@ -8078,9 +9313,69 @@ int caes_test_crypt_ecb(
 		libcerror_error_free(
 		 &error );
 	}
-#endif /* defined( HAVE_CAES_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
+	/* Test libcaes_crypt_ecb with EVP_CIPHER_fetch failing
+	 */
+	caes_test_EVP_CIPHER_fetch_attempts_before_fail = 0;
 
-#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
+	result = libcaes_crypt_ecb(
+	          context,
+	          caes_context_aes_ecb_test_vectors[ 1 ].mode,
+	          caes_context_aes_ecb_test_vectors[ 1 ].input_data,
+	          caes_context_aes_ecb_test_vectors[ 1 ].input_data_size,
+	          output_data,
+	          caes_context_aes_ecb_test_vectors[ 1 ].output_data_size,
+	          &error );
+
+	if( caes_test_EVP_CIPHER_fetch_attempts_before_fail != -1 )
+	{
+		caes_test_EVP_CIPHER_fetch_attempts_before_fail = -1;
+	}
+	else
+	{
+		CAES_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CAES_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Test libcaes_crypt_ecb with EVP_CipherInit_ex2 failing
+	 */
+	caes_test_EVP_CipherInit_ex2_attempts_before_fail = 0;
+
+	result = libcaes_crypt_ecb(
+	          context,
+	          caes_context_aes_ecb_test_vectors[ 1 ].mode,
+	          caes_context_aes_ecb_test_vectors[ 1 ].input_data,
+	          caes_context_aes_ecb_test_vectors[ 1 ].input_data_size,
+	          output_data,
+	          caes_context_aes_ecb_test_vectors[ 1 ].output_data_size,
+	          &error );
+
+	if( caes_test_EVP_CipherInit_ex2_attempts_before_fail != -1 )
+	{
+		caes_test_EVP_CipherInit_ex2_attempts_before_fail = -1;
+	}
+	else
+	{
+		CAES_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CAES_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#else
 
 	/* Test libcaes_crypt_ecb with EVP_CipherInit_ex failing
 	 */
@@ -8115,7 +9410,36 @@ int caes_test_crypt_ecb(
 	}
 	/* Test libcaes_crypt_ecb with EVP_CIPHER_CTX_set_padding failing
 	 */
-/* TODO implement */
+	caes_test_EVP_CIPHER_CTX_set_padding_attempts_before_fail = 0;
+
+	result = libcaes_crypt_ecb(
+	          context,
+	          caes_context_aes_ecb_test_vectors[ 1 ].mode,
+	          caes_context_aes_ecb_test_vectors[ 1 ].input_data,
+	          caes_context_aes_ecb_test_vectors[ 1 ].input_data_size,
+	          output_data,
+	          caes_context_aes_ecb_test_vectors[ 1 ].output_data_size,
+	          &error );
+
+	if( caes_test_EVP_CIPHER_CTX_set_padding_attempts_before_fail != -1 )
+	{
+		caes_test_EVP_CIPHER_CTX_set_padding_attempts_before_fail = -1;
+	}
+	else
+	{
+		CAES_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CAES_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_EVP_CIPHERINIT_EX2 ) */
 
 	/* Test libcaes_crypt_ecb with EVP_CipherUpdate failing
 	 */
@@ -8133,6 +9457,37 @@ int caes_test_crypt_ecb(
 	if( caes_test_EVP_CipherUpdate_attempts_before_fail != -1 )
 	{
 		caes_test_EVP_CipherUpdate_attempts_before_fail = -1;
+	}
+	else
+	{
+		CAES_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CAES_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Test libcaes_crypt_ecb with EVP_CipherFinal_ex failing
+	 */
+	caes_test_EVP_CipherFinal_ex_attempts_before_fail = 0;
+
+	result = libcaes_crypt_ecb(
+	          context,
+	          caes_context_aes_ecb_test_vectors[ 1 ].mode,
+	          caes_context_aes_ecb_test_vectors[ 1 ].input_data,
+	          caes_context_aes_ecb_test_vectors[ 1 ].input_data_size,
+	          output_data,
+	          caes_context_aes_ecb_test_vectors[ 1 ].output_data_size,
+	          &error );
+
+	if( caes_test_EVP_CipherFinal_ex_attempts_before_fail != -1 )
+	{
+		caes_test_EVP_CipherFinal_ex_attempts_before_fail = -1;
 	}
 	else
 	{
@@ -8218,7 +9573,7 @@ int caes_test_crypt_ecb(
 	}
 #endif /* defined( HAVE_CAES_TEST_MEMORY ) */
 
-#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_EBC_ENCRYPT ) ) */
+#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) ) */
 
 	/* Clean up
 	 */
@@ -8310,6 +9665,14 @@ int main(
 	CAES_TEST_RUN(
 	 "libcaes_crypt_ccm",
 	 caes_test_crypt_ccm );
+
+#if defined( __GNUC__ ) && !defined( LIBCAES_DLL_IMPORT )
+
+	CAES_TEST_RUN(
+	 "libcaes_crypt_ccm_ctr_only_increment_counter",
+	 caes_test_crypt_ccm_ctr_only_increment_counter );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBCAES_DLL_IMPORT ) */
 
 	CAES_TEST_RUN(
 	 "libcaes_crypt_ccm_ctr_only",

@@ -289,7 +289,7 @@ caes_test_vector_t caes_crypt_ccm_test_vectors[ 24 ] = {
 };
 
 /* Tests AES-CCM de/encryption
- * Returns 1 if successful or -1 on error
+ * Returns 1 if successful or 0 if not
  */
 int caes_test_crypt_ccm_ctr_only(
      int mode,
@@ -338,8 +338,8 @@ int caes_test_crypt_ccm_ctr_only(
 	 "error",
 	 error );
 
-        /* Note that the key must be set in encryption mode (LIBCAES_CRYPT_MODE_ENCRYPT)
-         * for both decryption and encryption.
+	/* Note that the key must be set in encryption mode (LIBCAES_CRYPT_MODE_ENCRYPT)
+	 * for both decryption and encryption.
 	 */
 	result = libcaes_context_set_key(
 	          context,
@@ -418,11 +418,11 @@ on_error:
 		 &context,
 		 NULL );
 	}
-	return( -1 );
+	return( 0 );
 }
 
 /* Tests AES-CCM decryption
- * Returns 1 if successful or -1 on error
+ * Returns 1 if successful or 0 if not
  */
 int caes_test_crypt_ccm_decryption(
      void )
@@ -456,11 +456,11 @@ int caes_test_crypt_ccm_decryption(
 	return( 1 );
 
 on_error:
-	return( -1 );
+	return( 0 );
 }
 
 /* Tests AES-CCM encryption
- * Returns 1 if successful or -1 on error
+ * Returns 1 if successful or 0 if not
  */
 int caes_test_crypt_ccm_encryption(
      void )
@@ -494,7 +494,7 @@ int caes_test_crypt_ccm_encryption(
 	return( 1 );
 
 on_error:
-	return( -1 );
+	return( 0 );
 }
 
 /* The main program

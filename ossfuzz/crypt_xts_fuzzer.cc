@@ -1,5 +1,5 @@
 /*
- * OSS-Fuzz target for libcaes AES-ECB crypt function
+ * OSS-Fuzz target for libcaes AES-XTS crypt function
  *
  * Copyright (C) 2011-2026, Joachim Metz <joachim.metz@gmail.com>
  *

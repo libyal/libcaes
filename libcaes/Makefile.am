@@ -11,8 +11,8 @@ libcaes_la_SOURCES = \
 	libcaes.c \
 	libcaes_context.c libcaes_context.h \
 	libcaes_definitions.h \
-	libcaes_extern.h \
 	libcaes_error.c libcaes_error.h \
+	libcaes_extern.h \
 	libcaes_libcerror.h \
 	libcaes_support.c libcaes_support.h \
 	libcaes_tweaked_context.c libcaes_tweaked_context.h \
@@ -27,9 +27,9 @@ libcaes_la_LIBADD = \
 libcaes_la_LDFLAGS = -no-undefined -version-info 1:0:0
 
 EXTRA_DIST = \
-	libcaes_definitions.h.in \
 	libcaes.rc \
-	libcaes.rc.in
+	libcaes.rc.in \
+	libcaes_definitions.h.in
 
 DISTCLEANFILES = \
 	libcaes_definitions.h \

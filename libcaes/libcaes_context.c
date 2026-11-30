@@ -320,10 +320,14 @@ int libcaes_context_initialize(
 		 "%s: unable to clear context.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_context );
+
+		return( -1 );
 	}
 #if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) )
-	/* No additional initialization necessary */
+	/* No additional initialization necessary
+	 */
 
 #elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && ( defined( HAVE_EVP_CRYPTO_AES_CBC ) || defined( HAVE_EVP_CRYPTO_AES_ECB ) )
 #if defined( HAVE_EVP_CIPHER_CTX_INIT )
@@ -420,7 +424,8 @@ int libcaes_context_free(
 		*context         = NULL;
 
 #if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) )
-		/* No additional clean up necessary */
+		/* No additional clean up necessary
+		 */
 
 #elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && ( defined( HAVE_EVP_CRYPTO_AES_CBC ) || defined( HAVE_EVP_CRYPTO_AES_ECB ) )
 #if defined( HAVE_EVP_CIPHER_CTX_CLEANUP )
@@ -455,7 +460,8 @@ int libcaes_context_free(
 
 		internal_context->evp_cipher_context = NULL;
 #else
-		/* No additional clean up necessary */
+		/* No additional clean up necessary
+		 */
 
 #endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) ) */
 
@@ -499,6 +505,17 @@ int libcaes_context_set_key(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
 		 "%s: unsupported mode.",
+		 function );
+
+		return( -1 );
+	}
+	if( key == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid key.",
 		 function );
 
 		return( -1 );
@@ -553,17 +570,6 @@ int libcaes_context_set_key(
 	}
 
 #elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && ( defined( HAVE_EVP_CRYPTO_AES_CBC ) || defined( HAVE_EVP_CRYPTO_AES_ECB ) )
-	if( key == NULL )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
-		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
-		 "%s: invalid key.",
-		 function );
-
-		return( -1 );
-	}
 	if( memory_copy(
 	     internal_context->key,
 	     key,
@@ -774,7 +780,7 @@ int libcaes_initialize_tables(
 		{
 			log_value = logs_table[ substitution_value ];
 
-			table_index = (logs_table[ 0x0b ] + log_value) % 255;
+			table_index = ( logs_table[ 0x0b ] + log_value ) % 255;
 
 			libcaes_reverse_table0[ byte_index ] ^= powers_table[ table_index ];
 			libcaes_reverse_table0[ byte_index ] <<= 8;
@@ -938,9 +944,9 @@ int libcaes_internal_context_set_decryption_key(
 		byte_value3 = libcaes_forward_substitution_box[ byte_value3 ];
 
 		round_keys[ 0 ] = libcaes_reverse_table0[ byte_value0 ]
-			        ^ libcaes_reverse_table1[ byte_value1 ]
-			        ^ libcaes_reverse_table2[ byte_value2 ]
-			        ^ libcaes_reverse_table3[ byte_value3 ];
+		                ^ libcaes_reverse_table1[ byte_value1 ]
+		                ^ libcaes_reverse_table2[ byte_value2 ]
+		                ^ libcaes_reverse_table3[ byte_value3 ];
 
 		byte_value0 = ( encryption_round_keys[ 1 ] & 0xff );
 		byte_value1 = ( ( encryption_round_keys[ 1 ] >> 8 ) & 0xff );
@@ -953,9 +959,9 @@ int libcaes_internal_context_set_decryption_key(
 		byte_value3 = libcaes_forward_substitution_box[ byte_value3 ];
 
 		round_keys[ 1 ] = libcaes_reverse_table0[ byte_value0 ]
-			        ^ libcaes_reverse_table1[ byte_value1 ]
-			        ^ libcaes_reverse_table2[ byte_value2 ]
-			        ^ libcaes_reverse_table3[ byte_value3 ];
+		                ^ libcaes_reverse_table1[ byte_value1 ]
+		                ^ libcaes_reverse_table2[ byte_value2 ]
+		                ^ libcaes_reverse_table3[ byte_value3 ];
 
 		byte_value0 = ( encryption_round_keys[ 2 ] & 0xff );
 		byte_value1 = ( ( encryption_round_keys[ 2 ] >> 8 ) & 0xff );
@@ -968,9 +974,9 @@ int libcaes_internal_context_set_decryption_key(
 		byte_value3 = libcaes_forward_substitution_box[ byte_value3 ];
 
 		round_keys[ 2 ] = libcaes_reverse_table0[ byte_value0 ]
-			        ^ libcaes_reverse_table1[ byte_value1 ]
-			        ^ libcaes_reverse_table2[ byte_value2 ]
-			        ^ libcaes_reverse_table3[ byte_value3 ];
+		                ^ libcaes_reverse_table1[ byte_value1 ]
+		                ^ libcaes_reverse_table2[ byte_value2 ]
+		                ^ libcaes_reverse_table3[ byte_value3 ];
 
 		byte_value0 = ( encryption_round_keys[ 3 ] & 0xff );
 		byte_value1 = ( ( encryption_round_keys[ 3 ] >> 8 ) & 0xff );
@@ -983,9 +989,9 @@ int libcaes_internal_context_set_decryption_key(
 		byte_value3 = libcaes_forward_substitution_box[ byte_value3 ];
 
 		round_keys[ 3 ] = libcaes_reverse_table0[ byte_value0 ]
-			        ^ libcaes_reverse_table1[ byte_value1 ]
-			        ^ libcaes_reverse_table2[ byte_value2 ]
-			        ^ libcaes_reverse_table3[ byte_value3 ];
+		                ^ libcaes_reverse_table1[ byte_value1 ]
+		                ^ libcaes_reverse_table2[ byte_value2 ]
+		                ^ libcaes_reverse_table3[ byte_value3 ];
 
 		round_keys            += 4;
 		encryption_round_keys -= 4;
@@ -1080,8 +1086,8 @@ int libcaes_internal_context_set_encryption_key(
 	     key_index += 4 )
 	{
 		byte_stream_copy_to_uint32_little_endian(
-	         &( key[ key_index ] ),
-	         round_keys[ round_constant_index ] );
+		 &( key[ key_index ] ),
+		 round_keys[ round_constant_index ] );
 
 		round_constant_index++;
 	}
@@ -1355,13 +1361,7 @@ int libcaes_crypt_cbc(
 	char error_string[ 256 ];
 
 #if defined( HAVE_EVP_CIPHERINIT_EX2 )
-	OSSL_PARAM parameters[2];
-
-	EVP_CIPHER *cipher                           = NULL;
-	const char *cipher_string                    = NULL;
-	unsigned int padding                         = 0;
-#else
-	const EVP_CIPHER *cipher                     = NULL;
+	OSSL_PARAM parameters[ 2 ];
 #endif
 
 	libcaes_internal_context_t *internal_context = NULL;
@@ -1369,6 +1369,14 @@ int libcaes_crypt_cbc(
 	unsigned long error_code                     = 0;
 	int safe_output_data_size                    = 0;
 	int total_data_size                          = 0;
+
+#if defined( HAVE_EVP_CIPHERINIT_EX2 )
+	EVP_CIPHER *cipher                           = NULL;
+	const char *cipher_string                    = NULL;
+	unsigned int padding                         = 0;
+#else
+	const EVP_CIPHER *cipher                     = NULL;
+#endif
 
 	if( context == NULL )
 	{
@@ -1527,11 +1535,11 @@ int libcaes_crypt_cbc(
 
 		goto on_error;
 	}
-	parameters[0] = OSSL_PARAM_construct_uint(
-	                 OSSL_CIPHER_PARAM_PADDING,
-	                 &padding );
+	parameters[ 0 ] = OSSL_PARAM_construct_uint(
+	                   OSSL_CIPHER_PARAM_PADDING,
+	                   &padding );
 
-	parameters[1] = OSSL_PARAM_construct_end();
+	parameters[ 1 ] = OSSL_PARAM_construct_end();
 
 	if( EVP_CipherInit_ex2(
 	     internal_context->evp_cipher_context,
@@ -1804,7 +1812,7 @@ int libcaes_crypt_cbc(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_VALUE_OUT_OF_BOUNDS,
-		 "%s: invalid output data size value of bounds.",
+		 "%s: invalid output data size value out of bounds.",
 		 function );
 
 		return( -1 );
@@ -1968,7 +1976,7 @@ int libcaes_crypt_cbc(
 			}
 		}
 		data_offset += 16;
-  	}
+	}
 	if( memory_set(
 	     internal_initialization_vector,
 	     0,
@@ -2287,15 +2295,15 @@ on_error:
  * The counter spans the last (15 - nonce size) bytes of the initialization vector
  * Returns 1 if successful or -1 on error
  */
-static int libcaes_crypt_ccm_ctr_only_increment_counter(
+int libcaes_crypt_ccm_ctr_only_increment_counter(
      uint8_t *internal_initialization_vector,
      size_t nonce_size,
      libcerror_error_t **error )
 {
-	static char *function   = "libcaes_crypt_ccm_ctr_only_increment_counter";
-	uint8_t *counter_data   = NULL;
-	size_t counter_size     = 0;
-	size_t offset           = 0;
+	static char *function = "libcaes_crypt_ccm_ctr_only_increment_counter";
+	uint8_t *counter_data = NULL;
+	size_t counter_size   = 0;
+	size_t offset         = 0;
 
 	if( internal_initialization_vector == NULL )
 	{
@@ -2323,7 +2331,8 @@ static int libcaes_crypt_ccm_ctr_only_increment_counter(
 	counter_size = 15 - nonce_size;
 
 	/* Propagate the carry big-endian from the last counter byte
-	 * over the (15 - nonce size) counter bytes */
+	 * over the (15 - nonce size) counter bytes
+	 */
 	for( offset = counter_size;
 	     offset > 0;
 	     offset-- )
@@ -2338,7 +2347,8 @@ static int libcaes_crypt_ccm_ctr_only_increment_counter(
 		{
 			/* The counter wrapped around to the all-zero value
 			 * which is reserved for the A_0 block of the
-			 * authentication tag */
+			 * authentication tag
+			 */
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_ENCRYPTION,
@@ -2452,7 +2462,7 @@ int libcaes_crypt_ccm_ctr_only(
 	 * (1 << (8 * (15 - nonce size))) - 1 blocks of 16 bytes
 	 */
 	if( ( nonce_size > (size_t) 7 )
-	 && ( input_data_size > ( ( ( (unsigned long long) 1 << ( 8 * ( 15 - nonce_size ) ) ) - 1 ) * 16 ) ) )
+	 && ( input_data_size > ( ( ( (uint64_t) 1 << ( 8 * ( 15 - nonce_size ) ) ) - 1 ) * 16 ) ) )
 	{
 		libcerror_error_set(
 		 error,
@@ -2491,7 +2501,8 @@ int libcaes_crypt_ccm_ctr_only(
 	/* The IV consists of:
 	 * 1 byte size value formatted as: 15 - nonce size - 1
 	 * a maximum of 14 bytes containing nonce bytes
-	 * 1 to 15 bytes counter (15 - nonce size) stored in big-endian order */
+	 * 1 to 15 bytes counter (15 - nonce size) stored in big-endian order
+	 */
 	if( memory_set(
 	     internal_initialization_vector,
 	     0,
@@ -2705,6 +2716,17 @@ int libcaes_crypt_cfb(
 	size_t initialization_vector_index = 0;
 	uint8_t byte_value                 = 0;
 
+	if( context == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid context.",
+		 function );
+
+		return( -1 );
+	}
 	if( ( mode != LIBCAES_CRYPT_MODE_DECRYPT )
 	 && ( mode != LIBCAES_CRYPT_MODE_ENCRYPT ) )
 	{
@@ -2993,13 +3015,7 @@ int libcaes_crypt_ecb(
 	char error_string[ 256 ];
 
 #if defined( HAVE_EVP_CIPHERINIT_EX2 )
-	OSSL_PARAM parameters[2];
-
-	EVP_CIPHER *cipher                           = NULL;
-	const char *cipher_string                    = NULL;
-	unsigned int padding                         = 0;
-#else
-	const EVP_CIPHER *cipher                     = NULL;
+	OSSL_PARAM parameters[ 2 ];
 #endif
 
 	libcaes_internal_context_t *internal_context = NULL;
@@ -3007,6 +3023,14 @@ int libcaes_crypt_ecb(
 	unsigned long error_code                     = 0;
 	int safe_output_data_size                    = 0;
 	int total_data_size                          = 0;
+
+#if defined( HAVE_EVP_CIPHERINIT_EX2 )
+	EVP_CIPHER *cipher                           = NULL;
+	const char *cipher_string                    = NULL;
+	unsigned int padding                         = 0;
+#else
+	const EVP_CIPHER *cipher                     = NULL;
+#endif
 
 	if( context == NULL )
 	{
@@ -3141,11 +3165,11 @@ int libcaes_crypt_ecb(
 
 		goto on_error;
 	}
-	parameters[0] = OSSL_PARAM_construct_uint(
-	                 OSSL_CIPHER_PARAM_PADDING,
-	                 &padding );
+	parameters[ 0 ] = OSSL_PARAM_construct_uint(
+	                   OSSL_CIPHER_PARAM_PADDING,
+	                   &padding );
 
-	parameters[1] = OSSL_PARAM_construct_end();
+	parameters[ 1 ] = OSSL_PARAM_construct_end();
 
 	if( EVP_CipherInit_ex2(
 	     internal_context->evp_cipher_context,

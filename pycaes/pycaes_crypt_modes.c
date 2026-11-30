@@ -22,7 +22,7 @@
 #include <common.h>
 #include <types.h>
 
-#if defined( HAVE_STDLIB_H ) || defined( HAVE_WINAPI )
+#if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
 
@@ -287,6 +287,6 @@ void pycaes_crypt_modes_free(
 		return;
 	}
 	ob_type->tp_free(
-	 (PyObject*) definitions_object );
+	 (PyObject *) definitions_object );
 }
 

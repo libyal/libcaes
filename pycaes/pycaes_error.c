@@ -181,6 +181,23 @@ void VARARGS(
 		Py_DecRef(
 		 string_object );
 	}
+#if PY_VERSION_HEX < 0x030C0000
+	if( exception_traceback != NULL )
+	{
+		Py_DecRef(
+		 exception_traceback );
+	}
+	if( exception_type != NULL )
+	{
+		Py_DecRef(
+		 exception_type );
+	}
+#endif
+	if( exception_value != NULL )
+	{
+		Py_DecRef(
+		 exception_value );
+	}
 	return;
 }
 
@@ -281,7 +298,7 @@ void VARARGS(
 #else
 	exception_value = PyErr_GetRaisedException();
 #endif
-	if( exception_value == NULL )
+	if( exception_value != NULL )
 	{
 		string_object = PyObject_Repr(
 		                 exception_value );
@@ -326,6 +343,23 @@ void VARARGS(
 	{
 		Py_DecRef(
 		 string_object );
+	}
+#if PY_VERSION_HEX < 0x030C0000
+	if( exception_traceback != NULL )
+	{
+		Py_DecRef(
+		 exception_traceback );
+	}
+	if( exception_type != NULL )
+	{
+		Py_DecRef(
+		 exception_type );
+	}
+#endif
+	if( exception_value != NULL )
+	{
+		Py_DecRef(
+		 exception_value );
 	}
 	return;
 }

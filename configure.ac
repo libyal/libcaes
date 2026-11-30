@@ -2,7 +2,7 @@ AC_PREREQ([2.71])
 
 AC_INIT(
   [libcaes],
-  [20261118],
+  [20261130],
   [https://github.com/libyal/libcaes/issues])
 
 AC_CONFIG_SRCDIR(

@@ -22,7 +22,7 @@
 #include <common.h>
 #include <types.h>
 
-#if defined( HAVE_STDLIB_H ) || defined( HAVE_WINAPI )
+#if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
 
@@ -36,7 +36,7 @@
 
 /* De- or encrypts a block of data using AES-CBC (Cipher Block Chaining)
  * The size of the data must be a multitude of the AES block size (16 byte)
- * Returns 1 if successful or -1 on error
+ * Returns a Python object if successful or NULL on error
  */
 PyObject *pycaes_crypt_cbc(
            PyObject *self PYCAES_ATTRIBUTE_UNUSED,
@@ -197,7 +197,7 @@ PyObject *pycaes_crypt_cbc(
 
 /* De- or encrypts a block of data using AES-CCM (Counter with CBC-MAC)
  * Note that the key must be set in encryption mode (LIBCAES_CRYPT_MODE_ENCRYPT) for both de- and encryption.
- * Returns 1 if successful or -1 on error
+ * Returns a Python object if successful or NULL on error
  */
 PyObject *pycaes_crypt_ccm(
            PyObject *self PYCAES_ATTRIBUTE_UNUSED,
@@ -358,7 +358,7 @@ PyObject *pycaes_crypt_ccm(
 
 /* De- or encrypts a block of data using only the Counter (CTR) mode of AES-CCM (Counter with CBC-MAC)
  * Note that the key must be set in encryption mode (LIBCAES_CRYPT_MODE_ENCRYPT) for both de- and encryption.
- * Returns 1 if successful or -1 on error
+ * Returns a Python object if successful or NULL on error
  */
 PyObject *pycaes_crypt_ccm_ctr_only(
            PyObject *self PYCAES_ATTRIBUTE_UNUSED,
@@ -517,10 +517,10 @@ PyObject *pycaes_crypt_ccm_ctr_only(
 	return( output_data_string_object );
 }
 
-#ifdef TODO
+#if defined( TODO )
 
 /* De- or encrypts a block of data using AES-CFB (Cipher Feedback Mode)
- * Returns 1 if successful or -1 on error
+ * Returns a Python object if successful or NULL on error
  */
 PyObject *pycaes_crypt_cfb(
            PyObject *self PYCAES_ATTRIBUTE_UNUSED,
@@ -678,11 +678,11 @@ PyObject *pycaes_crypt_cfb(
 	}
 	return( output_data_string_object );
 }
-#endif /* TODO */
+#endif /* defined( TODO ) */
 
 /* De- or encrypts a block of data using AES-ECB (Electronic CodeBook)
  * The size of the data must be a multitude of the AES block size (16 byte)
- * Returns 1 if successful or -1 on error
+ * Returns a Python object if successful or NULL on error
  */
 PyObject *pycaes_crypt_ecb(
            PyObject *self PYCAES_ATTRIBUTE_UNUSED,
@@ -813,7 +813,7 @@ PyObject *pycaes_crypt_ecb(
 }
 
 /* De- or encrypts a block of data using AES-XTS (XEX-based tweaked-codebook mode with ciphertext stealing)
- * Returns 1 if successful or -1 on error
+ * Returns a Python object if successful or NULL on error
  */
 PyObject *pycaes_crypt_xts(
            PyObject *self PYCAES_ATTRIBUTE_UNUSED,

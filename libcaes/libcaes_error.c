@@ -77,7 +77,7 @@ int libcaes_error_sprint(
  */
 int libcaes_error_backtrace_fprint(
      libcaes_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

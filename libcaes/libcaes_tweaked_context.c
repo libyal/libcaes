@@ -141,7 +141,7 @@ int libcaes_tweaked_context_initialize(
 #else
 	if( libcaes_context_initialize(
 	     &( internal_tweaked_context->main_context ),
-	     error ) != 1)
+	     error ) != 1 )
 	{
 		libcerror_error_set(
 		 error,
@@ -154,7 +154,7 @@ int libcaes_tweaked_context_initialize(
 	}
 	if( libcaes_context_initialize(
 	     &( internal_tweaked_context->tweak_context ),
-	     error ) != 1)
+	     error ) != 1 )
 	{
 		libcerror_error_set(
 		 error,
@@ -175,7 +175,8 @@ on_error:
 	if( internal_tweaked_context != NULL )
 	{
 #if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && defined( HAVE_EVP_CRYPTO_AES_XTS )
-		/* No additional clean up necessary */
+		/* No additional clean up necessary
+		 */
 
 #else
 		if( internal_tweaked_context->main_context != NULL )
@@ -305,7 +306,7 @@ int libcaes_tweaked_context_set_keys(
      libcerror_error_t **error )
 {
 	libcaes_internal_tweaked_context_t *internal_tweaked_context = NULL;
-	static char *function                                        = "libcaes_tweaked_context_set_key";
+	static char *function                                        = "libcaes_tweaked_context_set_keys";
 
 #if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && defined( HAVE_EVP_CRYPTO_AES_XTS )
 	size_t key_byte_size                                         = 0;
@@ -473,19 +474,21 @@ int libcaes_crypt_xts(
 	char error_string[ 256 ];
 
 #if defined( HAVE_EVP_CIPHERINIT_EX2 )
-	OSSL_PARAM parameters[2];
-
-	EVP_CIPHER *cipher                                           = NULL;
-	const char *cipher_string                                    = NULL;
-	unsigned int padding                                         = 0;
-#else
-	const EVP_CIPHER *cipher                                     = NULL;
+	OSSL_PARAM parameters[ 2 ];
 #endif
 
 	libcaes_internal_tweaked_context_t *internal_tweaked_context = NULL;
 	static char *function                                        = "libcaes_crypt_xts";
 	unsigned long error_code                                     = 0;
 	int safe_output_data_size                                    = 0;
+
+#if defined( HAVE_EVP_CIPHERINIT_EX2 )
+	EVP_CIPHER *cipher                                           = NULL;
+	const char *cipher_string                                    = NULL;
+	unsigned int padding                                         = 0;
+#else
+	const EVP_CIPHER *cipher                                     = NULL;
+#endif
 
 	if( tweaked_context == NULL )
 	{
@@ -593,9 +596,9 @@ int libcaes_crypt_xts(
 	{
 		libcerror_error_set(
 		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
-		 "%s: invalid ouput data size smaller than input data size.",
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL,
+		 "%s: invalid output data size value too small.",
 		 function );
 
 		return( -1 );
@@ -659,11 +662,11 @@ int libcaes_crypt_xts(
 
 		goto on_error;
 	}
-	parameters[0] = OSSL_PARAM_construct_uint(
-	                 OSSL_CIPHER_PARAM_PADDING,
-	                 &padding );
+	parameters[ 0 ] = OSSL_PARAM_construct_uint(
+	                   OSSL_CIPHER_PARAM_PADDING,
+	                   &padding );
 
-	parameters[1] = OSSL_PARAM_construct_end();
+	parameters[ 1 ] = OSSL_PARAM_construct_end();
 
 	if( EVP_CipherInit_ex2(
 	     internal_tweaked_context->evp_cipher_context,
@@ -929,9 +932,9 @@ int libcaes_crypt_xts(
 	{
 		libcerror_error_set(
 		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
-		 "%s: invalid ouput data size smaller than input data size.",
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL,
+		 "%s: invalid output data size value too small.",
 		 function );
 
 		return( -1 );
@@ -980,7 +983,7 @@ int libcaes_crypt_xts(
 		 "%s: unable to copy input data to output data.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
 	remaining_data_size = input_data_size;
 

@@ -19,8 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#if !defined( _LIBCAES_CONTEXT_H )
-#define _LIBCAES_CONTEXT_H
+#if !defined( _LIBCAES_INTERNAL_CONTEXT_H )
+#define _LIBCAES_INTERNAL_CONTEXT_H
 
 #include <common.h>
 #include <types.h>
@@ -47,7 +47,7 @@ struct libcaes_internal_context
 #if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) )
 	/* The AES key
 	 */
-        AES_KEY key;
+	AES_KEY key;
 
 #elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && ( defined( HAVE_EVP_CRYPTO_AES_CBC ) || defined( HAVE_EVP_CRYPTO_AES_ECB ) )
 	/* The EVP cipher context
@@ -60,7 +60,7 @@ struct libcaes_internal_context
 
 	/* The key
 	 */
-        uint8_t key[ 32 ];
+	uint8_t key[ 32 ];
 
 	/* The key bit size
 	 */
@@ -143,6 +143,11 @@ int libcaes_crypt_ccm(
      size_t output_data_size,
      libcerror_error_t **error );
 
+int libcaes_crypt_ccm_ctr_only_increment_counter(
+     uint8_t *internal_initialization_vector,
+     size_t nonce_size,
+     libcerror_error_t **error );
+
 LIBCAES_EXTERN \
 int libcaes_crypt_ccm_ctr_only(
      libcaes_context_t *context,
@@ -177,9 +182,9 @@ int libcaes_crypt_ecb(
      size_t output_data_size,
      libcerror_error_t **error );
 
-#ifdef __cplusplus
+#if defined( __cplusplus )
 }
 #endif
 
-#endif /* !defined( _LIBCAES_CONTEXT_H ) */
+#endif /* !defined( _LIBCAES_INTERNAL_CONTEXT_H ) */
 

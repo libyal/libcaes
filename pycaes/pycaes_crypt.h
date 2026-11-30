@@ -47,7 +47,7 @@ PyObject *pycaes_crypt_ccm_ctr_only(
            PyObject *arguments,
            PyObject *keywords );
 
-#ifdef TODO
+#if defined( TODO )
 PyObject *pycaes_crypt_cfb(
            PyObject *self,
            PyObject *arguments,

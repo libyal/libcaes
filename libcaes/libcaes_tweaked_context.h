@@ -19,8 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#if !defined( _LIBCAES_TWEAKED_CONTEXT_H )
-#define _LIBCAES_TWEAKED_CONTEXT_H
+#if !defined( _LIBCAES_INTERNAL_TWEAKED_CONTEXT_H )
+#define _LIBCAES_INTERNAL_TWEAKED_CONTEXT_H
 
 #include <common.h>
 #include <types.h>
@@ -52,7 +52,7 @@ struct libcaes_internal_tweaked_context
 
 	/* The key
 	 */
-        uint8_t key[ 64 ];
+	uint8_t key[ 64 ];
 
 	/* The key bit size
 	 */
@@ -102,9 +102,9 @@ int libcaes_crypt_xts(
      size_t output_data_size,
      libcerror_error_t **error );
 
-#ifdef __cplusplus
+#if defined( __cplusplus )
 }
 #endif
 
-#endif /* !defined( _LIBCAES_TWEAKED_CONTEXT_H ) */
+#endif /* !defined( _LIBCAES_INTERNAL_TWEAKED_CONTEXT_H ) */
 

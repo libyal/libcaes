@@ -18,10 +18,10 @@ DPKG_FILES = \
 	dpkg/compat \
 	dpkg/control \
 	dpkg/copyright \
-	dpkg/rules \
-	dpkg/libcaes.install \
 	dpkg/libcaes-dev.install \
 	dpkg/libcaes-python3.install \
+	dpkg/libcaes.install \
+	dpkg/rules \
 	dpkg/source/format
 
 GETTEXT_FILES = \
@@ -53,9 +53,9 @@ DISTCLEANFILES = \
 	config.log \
 	libcaes.pc \
 	libcaes.spec \
+	po/Makevars \
 	Makefile \
-	Makefile.in \
-	po/Makevars
+	Makefile.in
 
 pkgconfigdir = $(libdir)/pkgconfig
 

@@ -23,7 +23,7 @@
 #include <narrow_string.h>
 #include <types.h>
 
-#if defined( HAVE_STDLIB_H ) || defined( HAVE_WINAPI )
+#if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
 
@@ -59,16 +59,16 @@ PyMethodDef pycaes_module_methods[] = {
 	  METH_VARARGS | METH_KEYWORDS,
 	  "crypt_ccm(context, mode, nonce, data) -> Bytes\n"
 	  "\n"
-	  "De- or encrypts a block of data using AES-CCM (Counter with CBC-MAC) ." },
+	  "De- or encrypts a block of data using AES-CCM (Counter with CBC-MAC)." },
 
 	{ "crypt_ccm_ctr_only",
 	  (PyCFunction) pycaes_crypt_ccm_ctr_only,
 	  METH_VARARGS | METH_KEYWORDS,
 	  "crypt_ccm_ctr_only(context, mode, nonce, data) -> Bytes\n"
 	  "\n"
-	  "De- or encrypts a block of data using only the Counter (CTR) mode of AES-CCM (Counter with CBC-MAC) ." },
+	  "De- or encrypts a block of data using only the Counter (CTR) mode of AES-CCM (Counter with CBC-MAC)." },
 
-#ifdef TODO
+#if defined( TODO )
 	{ "crypt_cfb",
 	  (PyCFunction) pycaes_crypt_cfb,
 	  METH_VARARGS | METH_KEYWORDS,
@@ -167,14 +167,6 @@ PyMODINIT_FUNC initpycaes(
 	PyObject *module           = NULL;
 	PyGILState_STATE gil_state = 0;
 
-#if defined( HAVE_DEBUG_OUTPUT )
-	libcaes_notify_set_stream(
-	 stderr,
-	 NULL );
-	libcaes_notify_set_verbose(
-	 1 );
-#endif
-
 	/* Create the module
 	 * This function must be called before grabbing the GIL
 	 * otherwise the module will segfault on a version mismatch
@@ -196,7 +188,7 @@ PyMODINIT_FUNC initpycaes(
 		return;
 #endif
 	}
-#ifdef Py_GIL_DISABLED
+#if defined( Py_GIL_DISABLED )
 	if( PyUnstable_Module_SetGIL(
 	     module,
 	     Py_MOD_GIL_NOT_USED ) != 0 )

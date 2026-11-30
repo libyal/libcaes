@@ -20,9 +20,10 @@
  */
 
 #include <common.h>
+#include <memory.h>
 #include <types.h>
 
-#if defined( HAVE_STDLIB_H ) || defined( HAVE_WINAPI )
+#if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
 
@@ -155,6 +156,7 @@ int pycaes_context_init(
 {
 	libcerror_error_t *error = NULL;
 	static char *function    = "pycaes_context_init";
+	int result               = 0;
 
 	if( pycaes_context == NULL )
 	{
@@ -167,9 +169,15 @@ int pycaes_context_init(
 	}
 	pycaes_context->context = NULL;
 
-	if( libcaes_context_initialize(
-	     &( pycaes_context->context ),
-	     &error ) != 1 )
+	Py_BEGIN_ALLOW_THREADS
+
+	result = libcaes_context_initialize(
+	          &( pycaes_context->context ),
+	          &error );
+
+	Py_END_ALLOW_THREADS
+
+	if( result != 1 )
 	{
 		pycaes_error_raise(
 		 error,
@@ -183,7 +191,26 @@ int pycaes_context_init(
 		return( -1 );
 	}
 #if defined( Py_GIL_DISABLED )
-	memset( &( pycaes_context->mutex ), 0, sizeof( PyMutex ) );
+	if( memory_set(
+	     &( pycaes_context->mutex ),
+	     0,
+	     sizeof( PyMutex ) ) == NULL )
+	{
+		PyErr_Format(
+		 PyExc_MemoryError,
+		 "%s: unable to clear mutex.",
+		 function );
+
+		Py_BEGIN_ALLOW_THREADS
+
+		libcaes_context_free(
+		 &( pycaes_context->context ),
+		 NULL );
+
+		Py_END_ALLOW_THREADS
+
+		return( -1 );
+	}
 #endif
 	return( 0 );
 }
@@ -257,7 +284,7 @@ void pycaes_context_free(
 		 &error );
 	}
 	ob_type->tp_free(
-	 (PyObject*) pycaes_context );
+	 (PyObject *) pycaes_context );
 }
 
 /* Sets the key
