@@ -1011,6 +1011,7 @@ int libcaes_crypt_xts(
 					goto on_error;
 				}
 				/* Update the encrypted tweak value for the next 16-byte block
+				 * Mask with 0xff to avoid implicit int to uint8_t truncation (e.g. MSVC /RTCc)
 				 */
 				carry_bit = 0;
 
@@ -1018,7 +1019,7 @@ int libcaes_crypt_xts(
 				     block_index < 16;
 				     block_index++ )
 				{
-					byte_value = ( encrypted_tweak_value[ block_index ] << 1 ) | carry_bit;
+					byte_value = ( ( encrypted_tweak_value[ block_index ] << 1 ) | carry_bit ) & 0xff;
 					carry_bit  = encrypted_tweak_value[ block_index ] >> 7;
 
 					encrypted_tweak_value[ block_index ] = byte_value;
@@ -1102,6 +1103,7 @@ int libcaes_crypt_xts(
 		remaining_data_size -= 16;
 
 		/* Update the encrypted tweak value for the next 16-byte block
+		 * Mask with 0xff to avoid implicit int to uint8_t truncation (e.g. MSVC /RTCc)
 		 */
 		carry_bit = 0;
 
@@ -1109,7 +1111,7 @@ int libcaes_crypt_xts(
 		     block_index < 16;
 		     block_index++ )
 		{
-			byte_value = ( encrypted_tweak_value[ block_index ] << 1 ) | carry_bit;
+			byte_value = ( ( encrypted_tweak_value[ block_index ] << 1 ) | carry_bit ) & 0xff;
 			carry_bit  = encrypted_tweak_value[ block_index ] >> 7;
 
 			encrypted_tweak_value[ block_index ] = byte_value;

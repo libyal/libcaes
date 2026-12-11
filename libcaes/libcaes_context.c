@@ -2216,7 +2216,9 @@ int libcaes_crypt_ccm(
 			output_data[ data_offset++ ] ^= block_data[ block_index ];
 		}
 #endif
-		internal_initialization_vector[ 15 ] += 1;
+		/* Mask with 0xff to avoid implicit int to uint8_t truncation (e.g. MSVC /RTCc)
+		 */
+		internal_initialization_vector[ 15 ] = ( internal_initialization_vector[ 15 ] + 1 ) & 0xff;
 	}
 	if( data_offset < input_data_size )
 	{
@@ -2337,7 +2339,9 @@ int libcaes_crypt_ccm_ctr_only_increment_counter(
 	     offset > 0;
 	     offset-- )
 	{
-		counter_data[ offset - 1 ] += 1;
+		/* Mask with 0xff to avoid implicit int to uint8_t truncation (e.g. MSVC /RTCc)
+		 */
+		counter_data[ offset - 1 ] = ( counter_data[ offset - 1 ] + 1 ) & 0xff;
 
 		if( counter_data[ offset - 1 ] != 0 )
 		{
