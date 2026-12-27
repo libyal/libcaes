@@ -1,11 +1,11 @@
 TODO
 * look into supporting input buffer == output buffer for optimization
 * CCM add separate function for authentication data support
-* add OFB suport ?
+* add OFB support ?
 * add restriction that context should be used in the mode the keys were set ?
   does not work for CCM
 
-complete CFB suport
+complete CFB support
 * implement libcaes_crypt_cfb
 * add API function
 * add fuzz target

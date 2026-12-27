@@ -1907,7 +1907,7 @@ int libcaes_crypt_cbc(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_MEMORY,
 				 LIBCERROR_MEMORY_ERROR_COPY_FAILED,
-				 "%s: unable to copy enrypted output data to initialization vector.",
+				 "%s: unable to copy encrypted output data to initialization vector.",
 				 function );
 
 				goto on_error;
@@ -1969,7 +1969,7 @@ int libcaes_crypt_cbc(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_MEMORY,
 				 LIBCERROR_MEMORY_ERROR_COPY_FAILED,
-				 "%s: unable to copy enrypted input data to initialization vector.",
+				 "%s: unable to copy encrypted input data to initialization vector.",
 				 function );
 
 				goto on_error;

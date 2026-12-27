@@ -43,7 +43,7 @@ struct caes_test_vector_128bit
 
 	/* Initialization vector data
 	 */
-	uint8_t initializiation_vector_data[ 16 ];
+	uint8_t initialization_vector_data[ 16 ];
 
 	/* Cipher text
 	 */
@@ -64,7 +64,7 @@ struct caes_test_vector_192bit
 
 	/* Initialization vector data
 	 */
-	uint8_t initializiation_vector_data[ 16 ];
+	uint8_t initialization_vector_data[ 16 ];
 
 	/* Cipher text
 	 */
@@ -85,7 +85,7 @@ struct caes_test_vector_256bit
 
 	/* Initialization vector data
 	 */
-	uint8_t initializiation_vector_data[ 16 ];
+	uint8_t initialization_vector_data[ 16 ];
 
 	/* Cipher text
 	 */
@@ -5777,7 +5777,7 @@ int caes_test_crypt_cbc_decryption_128bits(
 		          LIBCAES_CRYPT_MODE_DECRYPT,
 		          test_vector_128bit->key_data,
 		          128,
-		          test_vector_128bit->initializiation_vector_data,
+		          test_vector_128bit->initialization_vector_data,
 		          16,
 		          test_vector_128bit->cipher_text,
 		          16,
@@ -5815,7 +5815,7 @@ int caes_test_crypt_cbc_encryption_128bits(
 		          LIBCAES_CRYPT_MODE_ENCRYPT,
 		          test_vector_128bit->key_data,
 		          128,
-		          test_vector_128bit->initializiation_vector_data,
+		          test_vector_128bit->initialization_vector_data,
 		          16,
 		          test_vector_128bit->plain_text,
 		          16,
@@ -5853,7 +5853,7 @@ int caes_test_crypt_cbc_decryption_192bits(
 		          LIBCAES_CRYPT_MODE_DECRYPT,
 		          test_vector_192bit->key_data,
 		          192,
-		          test_vector_192bit->initializiation_vector_data,
+		          test_vector_192bit->initialization_vector_data,
 		          16,
 		          test_vector_192bit->cipher_text,
 		          16,
@@ -5891,7 +5891,7 @@ int caes_test_crypt_cbc_encryption_192bits(
 		          LIBCAES_CRYPT_MODE_ENCRYPT,
 		          test_vector_192bit->key_data,
 		          192,
-		          test_vector_192bit->initializiation_vector_data,
+		          test_vector_192bit->initialization_vector_data,
 		          16,
 		          test_vector_192bit->plain_text,
 		          16,
@@ -5929,7 +5929,7 @@ int caes_test_crypt_cbc_decryption_256bits(
 		          LIBCAES_CRYPT_MODE_DECRYPT,
 		          test_vector_256bit->key_data,
 		          256,
-		          test_vector_256bit->initializiation_vector_data,
+		          test_vector_256bit->initialization_vector_data,
 		          16,
 		          test_vector_256bit->cipher_text,
 		          16,
@@ -5967,7 +5967,7 @@ int caes_test_crypt_cbc_encryption_256bits(
 		          LIBCAES_CRYPT_MODE_ENCRYPT,
 		          test_vector_256bit->key_data,
 		          256,
-		          test_vector_256bit->initializiation_vector_data,
+		          test_vector_256bit->initialization_vector_data,
 		          16,
 		          test_vector_256bit->plain_text,
 		          16,
